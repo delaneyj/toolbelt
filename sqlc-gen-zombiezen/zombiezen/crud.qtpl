@@ -265,6 +265,23 @@ func OnceDelete{%s t.SingleName.Pascal %}(tx *sqlite.Conn, id int64) error {
     return ps.Run(id)
 }
 
+func Clear{%s t.Name.Pascal %}(tx *sqlite.Conn) error {
+    stmt := tx.Prep(`
+DELETE FROM {%s t.Name.Lower %}
+    `)
+    defer stmt.Reset()
+
+    if _, err := stmt.Step(); err != nil {
+        return fmt.Errorf("failed to clear {%s t.Name.Lower %}: %w", err)
+    }
+
+    return nil
+}
+
+func OnceClear{%s t.Name.Pascal %}(tx *sqlite.Conn) error {
+    return Clear{%s t.Name.Pascal %}(tx)
+}
+
 {% endfunc %}
 
 {%- func bindFields( tbl *GenerateCRUDTable) -%}

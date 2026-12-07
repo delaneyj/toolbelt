@@ -12,6 +12,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -26,13 +27,20 @@ type Database struct {
 	writePool  *sqlitex.Pool
 	readPool   *sqlitex.Pool
 	pragmas    []string
+
+	maxWriteBatch int
+	batchMu       sync.RWMutex
+	batchQueue    chan writeBatchItem
+	batchDone     chan struct{}
+	batchCancel   context.CancelFunc
 }
 
 type databaseOptions struct {
-	filename    string
-	migrations  []string
-	pragmas     []string
-	shouldClear bool
+	filename      string
+	migrations    []string
+	pragmas       []string
+	shouldClear   bool
+	maxWriteBatch int
 }
 
 type DatabaseOption func(*databaseOptions)
@@ -92,10 +100,15 @@ func NewDatabase(ctx context.Context, opts ...DatabaseOption) (*Database, error)
 		options.filename = defaultDatabaseFilename
 	}
 
+	if options.maxWriteBatch < 1 {
+		options.maxWriteBatch = DefaultMaxWriteBatch
+	}
+
 	db := &Database{
-		filename:   options.filename,
-		migrations: options.migrations,
-		pragmas:    options.pragmas,
+		filename:      options.filename,
+		migrations:    options.migrations,
+		pragmas:       options.pragmas,
+		maxWriteBatch: options.maxWriteBatch,
 	}
 
 	if err := db.Reset(ctx, options.shouldClear); err != nil {
@@ -168,6 +181,9 @@ func (db *Database) Reset(ctx context.Context, shouldClear bool) (err error) {
 	db.readPool, err = sqlitex.NewPool(uri, sqlitex.PoolOptions{
 		PoolSize: runtime.NumCPU(),
 	})
+	if err != nil {
+		return fmt.Errorf("could not open read pool: %w", err)
+	}
 
 	schema := sqlitemigration.Schema{Migrations: db.migrations}
 	conn, err := db.writePool.Take(ctx)
@@ -187,17 +203,119 @@ func (db *Database) Reset(ctx context.Context, shouldClear bool) (err error) {
 	db.writePool.Put(conn)
 	conn = nil
 
+	batchCtx, batchCancel := context.WithCancel(context.WithoutCancel(ctx))
+	queue := make(chan writeBatchItem, db.maxWriteBatch)
+	done := make(chan struct{})
+	db.batchMu.Lock()
+	db.batchQueue = queue
+	db.batchDone = done
+	db.batchCancel = batchCancel
+	db.batchMu.Unlock()
+
+	go func() {
+		defer close(done)
+
+		var (
+			batch = make([]writeBatchItem, 0, db.maxWriteBatch)
+			errs  = make([]error, db.maxWriteBatch)
+		)
+		for first := range queue {
+			batch = append(batch[:0], first)
+		drain:
+			for len(batch) < db.maxWriteBatch {
+				select {
+				case item, ok := <-queue:
+					if !ok {
+						break drain
+					}
+					batch = append(batch, item)
+				default:
+					break drain
+				}
+			}
+
+			batchErr := func() error {
+				conn, err := db.writePool.Take(batchCtx)
+				if err != nil {
+					return fmt.Errorf("failed to take write connection: %w", err)
+				}
+				defer db.writePool.Put(conn)
+
+				if err := sqlitex.ExecuteTransient(conn, "BEGIN IMMEDIATE;", nil); err != nil {
+					return fmt.Errorf("could not start batch transaction: %w", err)
+				}
+
+				for index := range batch {
+					if err := batch[index].ctx.Err(); err != nil {
+						errs[index] = err
+						continue
+					}
+
+					errs[index] = func() (err error) {
+						defer func() {
+							if recovered := recover(); recovered != nil {
+								err = fmt.Errorf("write function panicked: %v", recovered)
+							}
+						}()
+						release := sqlitex.Save(conn)
+						defer release(&err)
+						return batch[index].fn(conn)
+					}()
+
+					if conn.AutocommitEnabled() {
+						return ErrBatchTxEnded
+					}
+				}
+
+				if err := sqlitex.ExecuteTransient(conn, "COMMIT;", nil); err != nil {
+					if !conn.AutocommitEnabled() {
+						if rollbackErr := sqlitex.ExecuteTransient(conn, "ROLLBACK;", nil); rollbackErr != nil {
+							err = errors.Join(err, rollbackErr)
+						}
+					}
+					return fmt.Errorf("could not commit batch transaction: %w", err)
+				}
+
+				return nil
+			}()
+
+			for index := range batch {
+				err := errs[index]
+				if batchErr != nil {
+					err = errors.Join(batchErr, err)
+				}
+				batch[index].done <- err
+				errs[index] = nil
+				batch[index] = writeBatchItem{}
+			}
+		}
+	}()
+
 	return nil
 }
 
+// Close stops the write batcher and closes the pools.
+// Close runs the write functions that are already queued before it closes the pools.
 func (db *Database) Close() error {
+	db.batchMu.Lock()
+	queue, done, cancel := db.batchQueue, db.batchDone, db.batchCancel
+	db.batchQueue = nil
+	db.batchMu.Unlock()
+	if queue != nil {
+		close(queue)
+		<-done
+		cancel()
+	}
+
 	errs := []error{}
 	if db.writePool != nil {
 		errs = append(errs, db.writePool.Close())
+		db.writePool = nil
 	}
 
 	if db.readPool != nil {
 		errs = append(errs, db.readPool.Close())
+		db.readPool = nil
 	}
 
 	return errors.Join(errs...)
