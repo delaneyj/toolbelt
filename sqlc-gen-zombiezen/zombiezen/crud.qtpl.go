@@ -855,479 +855,524 @@ func OnceDelete`)
     return ps.Run(id)
 }
 
-`)
+func Clear`)
 //line crud.qtpl:268
-}
-
+	qw422016.E().S(t.Name.Pascal)
 //line crud.qtpl:268
-func WriteGenerateCRUD(qq422016 qtio422016.Writer, t *GenerateCRUDTable) {
+	qw422016.N().S(`(tx *sqlite.Conn) error {
+    stmt := tx.Prep(`)
 //line crud.qtpl:268
-	qw422016 := qt422016.AcquireWriter(qq422016)
+	qw422016.N().S("`")
 //line crud.qtpl:268
-	StreamGenerateCRUD(qw422016, t)
-//line crud.qtpl:268
-	qt422016.ReleaseWriter(qw422016)
-//line crud.qtpl:268
-}
-
-//line crud.qtpl:268
-func GenerateCRUD(t *GenerateCRUDTable) string {
-//line crud.qtpl:268
-	qb422016 := qt422016.AcquireByteBuffer()
-//line crud.qtpl:268
-	WriteGenerateCRUD(qb422016, t)
-//line crud.qtpl:268
-	qs422016 := string(qb422016.B)
-//line crud.qtpl:268
-	qt422016.ReleaseByteBuffer(qb422016)
-//line crud.qtpl:268
-	return qs422016
-//line crud.qtpl:268
-}
-
+	qw422016.N().S(`
+DELETE FROM `)
 //line crud.qtpl:270
+	qw422016.E().S(t.Name.Lower)
+//line crud.qtpl:270
+	qw422016.N().S(`
+    `)
+//line crud.qtpl:270
+	qw422016.N().S("`")
+//line crud.qtpl:270
+	qw422016.N().S(`)
+    defer stmt.Reset()
+
+    if _, err := stmt.Step(); err != nil {
+        return fmt.Errorf("failed to clear `)
+//line crud.qtpl:275
+	qw422016.E().S(t.Name.Lower)
+//line crud.qtpl:275
+	qw422016.N().S(`: %w", err)
+    }
+
+    return nil
+}
+
+func OnceClear`)
+//line crud.qtpl:281
+	qw422016.E().S(t.Name.Pascal)
+//line crud.qtpl:281
+	qw422016.N().S(`(tx *sqlite.Conn) error {
+    return Clear`)
+//line crud.qtpl:282
+	qw422016.E().S(t.Name.Pascal)
+//line crud.qtpl:282
+	qw422016.N().S(`(tx)
+}
+
+`)
+//line crud.qtpl:285
+}
+
+//line crud.qtpl:285
+func WriteGenerateCRUD(qq422016 qtio422016.Writer, t *GenerateCRUDTable) {
+//line crud.qtpl:285
+	qw422016 := qt422016.AcquireWriter(qq422016)
+//line crud.qtpl:285
+	StreamGenerateCRUD(qw422016, t)
+//line crud.qtpl:285
+	qt422016.ReleaseWriter(qw422016)
+//line crud.qtpl:285
+}
+
+//line crud.qtpl:285
+func GenerateCRUD(t *GenerateCRUDTable) string {
+//line crud.qtpl:285
+	qb422016 := qt422016.AcquireByteBuffer()
+//line crud.qtpl:285
+	WriteGenerateCRUD(qb422016, t)
+//line crud.qtpl:285
+	qs422016 := string(qb422016.B)
+//line crud.qtpl:285
+	qt422016.ReleaseByteBuffer(qb422016)
+//line crud.qtpl:285
+	return qs422016
+//line crud.qtpl:285
+}
+
+//line crud.qtpl:287
 func streambindFields(qw422016 *qt422016.Writer, tbl *GenerateCRUDTable) {
-//line crud.qtpl:271
+//line crud.qtpl:288
 	for _, f := range tbl.Fields {
-//line crud.qtpl:272
+//line crud.qtpl:289
 		if f.IsNullable {
-//line crud.qtpl:272
+//line crud.qtpl:289
 			qw422016.N().S(`    if m.`)
-//line crud.qtpl:273
+//line crud.qtpl:290
 			qw422016.E().S(f.Name.Pascal)
-//line crud.qtpl:273
+//line crud.qtpl:290
 			qw422016.N().S(` == nil {
         ps.stmt.BindNull(`)
-//line crud.qtpl:274
+//line crud.qtpl:291
 			qw422016.N().D(f.Column)
-//line crud.qtpl:274
+//line crud.qtpl:291
 			qw422016.N().S(`)
     } else {
         `)
-//line crud.qtpl:276
+//line crud.qtpl:293
 			streambindField(qw422016, f, true)
-//line crud.qtpl:276
+//line crud.qtpl:293
 			qw422016.N().S(`    }
 `)
-//line crud.qtpl:278
+//line crud.qtpl:295
 		} else {
-//line crud.qtpl:278
+//line crud.qtpl:295
 			qw422016.N().S(`    `)
-//line crud.qtpl:279
+//line crud.qtpl:296
 			streambindField(qw422016, f, false)
-//line crud.qtpl:279
+//line crud.qtpl:296
 			qw422016.N().S(`
 `)
-//line crud.qtpl:280
+//line crud.qtpl:297
 		}
-//line crud.qtpl:281
+//line crud.qtpl:298
 	}
-//line crud.qtpl:282
-}
-
-//line crud.qtpl:282
-func writebindFields(qq422016 qtio422016.Writer, tbl *GenerateCRUDTable) {
-//line crud.qtpl:282
-	qw422016 := qt422016.AcquireWriter(qq422016)
-//line crud.qtpl:282
-	streambindFields(qw422016, tbl)
-//line crud.qtpl:282
-	qt422016.ReleaseWriter(qw422016)
-//line crud.qtpl:282
-}
-
-//line crud.qtpl:282
-func bindFields(tbl *GenerateCRUDTable) string {
-//line crud.qtpl:282
-	qb422016 := qt422016.AcquireByteBuffer()
-//line crud.qtpl:282
-	writebindFields(qb422016, tbl)
-//line crud.qtpl:282
-	qs422016 := string(qb422016.B)
-//line crud.qtpl:282
-	qt422016.ReleaseByteBuffer(qb422016)
-//line crud.qtpl:282
-	return qs422016
-//line crud.qtpl:282
-}
-
-//line crud.qtpl:284
-func streambindField(qw422016 *qt422016.Writer, f GenerateField, isNullable bool) {
-//line crud.qtpl:284
-	qw422016.N().S(`    ps.`)
-//line crud.qtpl:285
-	switch f.GoType.Original {
-//line crud.qtpl:286
-	case "time.Time":
-//line crud.qtpl:286
-		qw422016.N().S(`            stmt.Bind`)
-//line crud.qtpl:287
-		qw422016.E().S(f.SQLType.Pascal)
-//line crud.qtpl:287
-		qw422016.N().S(`(`)
-//line crud.qtpl:287
-		qw422016.N().D(f.Column)
-//line crud.qtpl:287
-		qw422016.N().S(`, db.TimeToJulianDay(`)
-//line crud.qtpl:287
-		if isNullable {
-//line crud.qtpl:287
-			qw422016.N().S(`*`)
-//line crud.qtpl:287
-		}
-//line crud.qtpl:287
-		qw422016.N().S(` m.`)
-//line crud.qtpl:287
-		qw422016.E().S(f.Name.Pascal)
-//line crud.qtpl:287
-		qw422016.N().S(`))
-`)
-//line crud.qtpl:288
-	case "time.Duration":
-//line crud.qtpl:289
-		if f.DurationFromText {
-//line crud.qtpl:289
-			qw422016.N().S(`            stmt.BindText(`)
-//line crud.qtpl:290
-			qw422016.N().D(f.Column)
-//line crud.qtpl:290
-			qw422016.N().S(`, `)
-//line crud.qtpl:290
-			if isNullable {
-//line crud.qtpl:290
-				qw422016.N().S(`(*`)
-//line crud.qtpl:290
-			}
-//line crud.qtpl:290
-			qw422016.N().S(`m.`)
-//line crud.qtpl:290
-			qw422016.E().S(f.Name.Pascal)
-//line crud.qtpl:290
-			if isNullable {
-//line crud.qtpl:290
-				qw422016.N().S(`)`)
-//line crud.qtpl:290
-			}
-//line crud.qtpl:290
-			qw422016.N().S(`.String())
-`)
-//line crud.qtpl:291
-		} else {
-//line crud.qtpl:291
-			qw422016.N().S(`            stmt.Bind`)
-//line crud.qtpl:292
-			qw422016.E().S(f.SQLType.Pascal)
-//line crud.qtpl:292
-			qw422016.N().S(`(`)
-//line crud.qtpl:292
-			qw422016.N().D(f.Column)
-//line crud.qtpl:292
-			qw422016.N().S(`, db.DurationToMilliseconds(`)
-//line crud.qtpl:292
-			if isNullable {
-//line crud.qtpl:292
-				qw422016.N().S(`*`)
-//line crud.qtpl:292
-			}
-//line crud.qtpl:292
-			qw422016.N().S(`m.`)
-//line crud.qtpl:292
-			qw422016.E().S(f.Name.Pascal)
-//line crud.qtpl:292
-			qw422016.N().S(`))
-`)
-//line crud.qtpl:293
-		}
-//line crud.qtpl:294
-	default:
-//line crud.qtpl:294
-		qw422016.N().S(`            stmt.Bind`)
-//line crud.qtpl:295
-		qw422016.E().S(f.SQLType.Pascal)
-//line crud.qtpl:295
-		qw422016.N().S(`(`)
-//line crud.qtpl:295
-		qw422016.N().D(f.Column)
-//line crud.qtpl:295
-		qw422016.N().S(`, `)
-//line crud.qtpl:295
-		if isNullable {
-//line crud.qtpl:295
-			qw422016.N().S(`*`)
-//line crud.qtpl:295
-		}
-//line crud.qtpl:295
-		qw422016.N().S(`m.`)
-//line crud.qtpl:295
-		qw422016.E().S(f.Name.Pascal)
-//line crud.qtpl:295
-		qw422016.N().S(`)
-`)
-//line crud.qtpl:296
-	}
-//line crud.qtpl:297
-}
-
-//line crud.qtpl:297
-func writebindField(qq422016 qtio422016.Writer, f GenerateField, isNullable bool) {
-//line crud.qtpl:297
-	qw422016 := qt422016.AcquireWriter(qq422016)
-//line crud.qtpl:297
-	streambindField(qw422016, f, isNullable)
-//line crud.qtpl:297
-	qt422016.ReleaseWriter(qw422016)
-//line crud.qtpl:297
-}
-
-//line crud.qtpl:297
-func bindField(f GenerateField, isNullable bool) string {
-//line crud.qtpl:297
-	qb422016 := qt422016.AcquireByteBuffer()
-//line crud.qtpl:297
-	writebindField(qb422016, f, isNullable)
-//line crud.qtpl:297
-	qs422016 := string(qb422016.B)
-//line crud.qtpl:297
-	qt422016.ReleaseByteBuffer(qb422016)
-//line crud.qtpl:297
-	return qs422016
-//line crud.qtpl:297
+//line crud.qtpl:299
 }
 
 //line crud.qtpl:299
+func writebindFields(qq422016 qtio422016.Writer, tbl *GenerateCRUDTable) {
+//line crud.qtpl:299
+	qw422016 := qt422016.AcquireWriter(qq422016)
+//line crud.qtpl:299
+	streambindFields(qw422016, tbl)
+//line crud.qtpl:299
+	qt422016.ReleaseWriter(qw422016)
+//line crud.qtpl:299
+}
+
+//line crud.qtpl:299
+func bindFields(tbl *GenerateCRUDTable) string {
+//line crud.qtpl:299
+	qb422016 := qt422016.AcquireByteBuffer()
+//line crud.qtpl:299
+	writebindFields(qb422016, tbl)
+//line crud.qtpl:299
+	qs422016 := string(qb422016.B)
+//line crud.qtpl:299
+	qt422016.ReleaseByteBuffer(qb422016)
+//line crud.qtpl:299
+	return qs422016
+//line crud.qtpl:299
+}
+
+//line crud.qtpl:301
+func streambindField(qw422016 *qt422016.Writer, f GenerateField, isNullable bool) {
+//line crud.qtpl:301
+	qw422016.N().S(`    ps.`)
+//line crud.qtpl:302
+	switch f.GoType.Original {
+//line crud.qtpl:303
+	case "time.Time":
+//line crud.qtpl:303
+		qw422016.N().S(`            stmt.Bind`)
+//line crud.qtpl:304
+		qw422016.E().S(f.SQLType.Pascal)
+//line crud.qtpl:304
+		qw422016.N().S(`(`)
+//line crud.qtpl:304
+		qw422016.N().D(f.Column)
+//line crud.qtpl:304
+		qw422016.N().S(`, db.TimeToJulianDay(`)
+//line crud.qtpl:304
+		if isNullable {
+//line crud.qtpl:304
+			qw422016.N().S(`*`)
+//line crud.qtpl:304
+		}
+//line crud.qtpl:304
+		qw422016.N().S(` m.`)
+//line crud.qtpl:304
+		qw422016.E().S(f.Name.Pascal)
+//line crud.qtpl:304
+		qw422016.N().S(`))
+`)
+//line crud.qtpl:305
+	case "time.Duration":
+//line crud.qtpl:306
+		if f.DurationFromText {
+//line crud.qtpl:306
+			qw422016.N().S(`            stmt.BindText(`)
+//line crud.qtpl:307
+			qw422016.N().D(f.Column)
+//line crud.qtpl:307
+			qw422016.N().S(`, `)
+//line crud.qtpl:307
+			if isNullable {
+//line crud.qtpl:307
+				qw422016.N().S(`(*`)
+//line crud.qtpl:307
+			}
+//line crud.qtpl:307
+			qw422016.N().S(`m.`)
+//line crud.qtpl:307
+			qw422016.E().S(f.Name.Pascal)
+//line crud.qtpl:307
+			if isNullable {
+//line crud.qtpl:307
+				qw422016.N().S(`)`)
+//line crud.qtpl:307
+			}
+//line crud.qtpl:307
+			qw422016.N().S(`.String())
+`)
+//line crud.qtpl:308
+		} else {
+//line crud.qtpl:308
+			qw422016.N().S(`            stmt.Bind`)
+//line crud.qtpl:309
+			qw422016.E().S(f.SQLType.Pascal)
+//line crud.qtpl:309
+			qw422016.N().S(`(`)
+//line crud.qtpl:309
+			qw422016.N().D(f.Column)
+//line crud.qtpl:309
+			qw422016.N().S(`, db.DurationToMilliseconds(`)
+//line crud.qtpl:309
+			if isNullable {
+//line crud.qtpl:309
+				qw422016.N().S(`*`)
+//line crud.qtpl:309
+			}
+//line crud.qtpl:309
+			qw422016.N().S(`m.`)
+//line crud.qtpl:309
+			qw422016.E().S(f.Name.Pascal)
+//line crud.qtpl:309
+			qw422016.N().S(`))
+`)
+//line crud.qtpl:310
+		}
+//line crud.qtpl:311
+	default:
+//line crud.qtpl:311
+		qw422016.N().S(`            stmt.Bind`)
+//line crud.qtpl:312
+		qw422016.E().S(f.SQLType.Pascal)
+//line crud.qtpl:312
+		qw422016.N().S(`(`)
+//line crud.qtpl:312
+		qw422016.N().D(f.Column)
+//line crud.qtpl:312
+		qw422016.N().S(`, `)
+//line crud.qtpl:312
+		if isNullable {
+//line crud.qtpl:312
+			qw422016.N().S(`*`)
+//line crud.qtpl:312
+		}
+//line crud.qtpl:312
+		qw422016.N().S(`m.`)
+//line crud.qtpl:312
+		qw422016.E().S(f.Name.Pascal)
+//line crud.qtpl:312
+		qw422016.N().S(`)
+`)
+//line crud.qtpl:313
+	}
+//line crud.qtpl:314
+}
+
+//line crud.qtpl:314
+func writebindField(qq422016 qtio422016.Writer, f GenerateField, isNullable bool) {
+//line crud.qtpl:314
+	qw422016 := qt422016.AcquireWriter(qq422016)
+//line crud.qtpl:314
+	streambindField(qw422016, f, isNullable)
+//line crud.qtpl:314
+	qt422016.ReleaseWriter(qw422016)
+//line crud.qtpl:314
+}
+
+//line crud.qtpl:314
+func bindField(f GenerateField, isNullable bool) string {
+//line crud.qtpl:314
+	qb422016 := qt422016.AcquireByteBuffer()
+//line crud.qtpl:314
+	writebindField(qb422016, f, isNullable)
+//line crud.qtpl:314
+	qs422016 := string(qb422016.B)
+//line crud.qtpl:314
+	qt422016.ReleaseByteBuffer(qb422016)
+//line crud.qtpl:314
+	return qs422016
+//line crud.qtpl:314
+}
+
+//line crud.qtpl:316
 func streamfillResStruct(qw422016 *qt422016.Writer, t *GenerateCRUDTable) {
-//line crud.qtpl:300
+//line crud.qtpl:317
 	for i, f := range t.Fields {
-//line crud.qtpl:301
+//line crud.qtpl:318
 		if f.IsNullable {
-//line crud.qtpl:301
+//line crud.qtpl:318
 			qw422016.N().S(`
     if ps.stmt.ColumnIsNull(`)
-//line crud.qtpl:302
+//line crud.qtpl:319
 			qw422016.N().D(i)
-//line crud.qtpl:302
+//line crud.qtpl:319
 			qw422016.N().S(`) {
         m.`)
-//line crud.qtpl:303
+//line crud.qtpl:320
 			qw422016.E().S(f.Name.Pascal)
-//line crud.qtpl:303
+//line crud.qtpl:320
 			qw422016.N().S(` = nil
     } else {
 `)
-//line crud.qtpl:305
+//line crud.qtpl:322
 			if f.GoType.Original == "time.Duration" && f.DurationFromText {
-//line crud.qtpl:305
+//line crud.qtpl:322
 				qw422016.N().S(`
         durStr := ps.stmt.ColumnText(`)
-//line crud.qtpl:306
+//line crud.qtpl:323
 				qw422016.N().D(i)
-//line crud.qtpl:306
+//line crud.qtpl:323
 				qw422016.N().S(`)
         dur, err := time.ParseDuration(durStr)
         if err != nil {
             return nil, fmt.Errorf("parsing `)
-//line crud.qtpl:309
+//line crud.qtpl:326
 				qw422016.E().S(t.Name.Lower)
-//line crud.qtpl:309
+//line crud.qtpl:326
 				qw422016.N().S(`.`)
-//line crud.qtpl:309
+//line crud.qtpl:326
 				qw422016.E().S(f.Name.Lower)
-//line crud.qtpl:309
+//line crud.qtpl:326
 				qw422016.N().S(`: %w", err)
         }
         m.`)
-//line crud.qtpl:311
+//line crud.qtpl:328
 				qw422016.E().S(f.Name.Pascal)
-//line crud.qtpl:311
+//line crud.qtpl:328
 				qw422016.N().S(` = &dur
 `)
-//line crud.qtpl:312
+//line crud.qtpl:329
 			} else {
-//line crud.qtpl:312
+//line crud.qtpl:329
 				qw422016.N().S(`
         tmp := `)
-//line crud.qtpl:313
+//line crud.qtpl:330
 				streamfillResStructField(qw422016, f, i)
-//line crud.qtpl:313
+//line crud.qtpl:330
 				qw422016.N().S(`
         m.`)
-//line crud.qtpl:314
+//line crud.qtpl:331
 				qw422016.E().S(f.Name.Pascal)
-//line crud.qtpl:314
+//line crud.qtpl:331
 				qw422016.N().S(` = &tmp
 `)
-//line crud.qtpl:315
+//line crud.qtpl:332
 			}
-//line crud.qtpl:315
+//line crud.qtpl:332
 			qw422016.N().S(`
     }
 `)
-//line crud.qtpl:317
+//line crud.qtpl:334
 		} else {
-//line crud.qtpl:317
+//line crud.qtpl:334
 			qw422016.N().S(`
 `)
-//line crud.qtpl:318
+//line crud.qtpl:335
 			if f.GoType.Original == "time.Duration" && f.DurationFromText {
-//line crud.qtpl:318
+//line crud.qtpl:335
 				qw422016.N().S(`
     durStr := ps.stmt.ColumnText(`)
-//line crud.qtpl:319
+//line crud.qtpl:336
 				qw422016.N().D(i)
-//line crud.qtpl:319
+//line crud.qtpl:336
 				qw422016.N().S(`)
     dur, err := time.ParseDuration(durStr)
     if err != nil {
         return nil, fmt.Errorf("parsing `)
-//line crud.qtpl:322
+//line crud.qtpl:339
 				qw422016.E().S(t.Name.Lower)
-//line crud.qtpl:322
+//line crud.qtpl:339
 				qw422016.N().S(`.`)
-//line crud.qtpl:322
+//line crud.qtpl:339
 				qw422016.E().S(f.Name.Lower)
-//line crud.qtpl:322
+//line crud.qtpl:339
 				qw422016.N().S(`: %w", err)
     }
     m.`)
-//line crud.qtpl:324
+//line crud.qtpl:341
 				qw422016.E().S(f.Name.Pascal)
-//line crud.qtpl:324
+//line crud.qtpl:341
 				qw422016.N().S(` = dur
 `)
-//line crud.qtpl:325
+//line crud.qtpl:342
 			} else {
-//line crud.qtpl:325
+//line crud.qtpl:342
 				qw422016.N().S(`
     m.`)
-//line crud.qtpl:326
+//line crud.qtpl:343
 				qw422016.E().S(f.Name.Pascal)
-//line crud.qtpl:326
+//line crud.qtpl:343
 				qw422016.N().S(` = `)
-//line crud.qtpl:326
+//line crud.qtpl:343
 				streamfillResStructField(qw422016, f, i)
-//line crud.qtpl:326
+//line crud.qtpl:343
 				qw422016.N().S(`
 `)
-//line crud.qtpl:327
+//line crud.qtpl:344
 			}
-//line crud.qtpl:327
+//line crud.qtpl:344
 			qw422016.N().S(`
 `)
-//line crud.qtpl:328
+//line crud.qtpl:345
 		}
-//line crud.qtpl:328
+//line crud.qtpl:345
 		qw422016.N().S(`
 `)
-//line crud.qtpl:329
+//line crud.qtpl:346
 	}
-//line crud.qtpl:330
+//line crud.qtpl:347
 }
 
-//line crud.qtpl:330
+//line crud.qtpl:347
 func writefillResStruct(qq422016 qtio422016.Writer, t *GenerateCRUDTable) {
-//line crud.qtpl:330
+//line crud.qtpl:347
 	qw422016 := qt422016.AcquireWriter(qq422016)
-//line crud.qtpl:330
+//line crud.qtpl:347
 	streamfillResStruct(qw422016, t)
-//line crud.qtpl:330
+//line crud.qtpl:347
 	qt422016.ReleaseWriter(qw422016)
-//line crud.qtpl:330
+//line crud.qtpl:347
 }
 
-//line crud.qtpl:330
+//line crud.qtpl:347
 func fillResStruct(t *GenerateCRUDTable) string {
-//line crud.qtpl:330
+//line crud.qtpl:347
 	qb422016 := qt422016.AcquireByteBuffer()
-//line crud.qtpl:330
+//line crud.qtpl:347
 	writefillResStruct(qb422016, t)
-//line crud.qtpl:330
+//line crud.qtpl:347
 	qs422016 := string(qb422016.B)
-//line crud.qtpl:330
+//line crud.qtpl:347
 	qt422016.ReleaseByteBuffer(qb422016)
-//line crud.qtpl:330
+//line crud.qtpl:347
 	return qs422016
-//line crud.qtpl:330
+//line crud.qtpl:347
 }
 
-//line crud.qtpl:332
+//line crud.qtpl:349
 func streamfillResStructField(qw422016 *qt422016.Writer, f GenerateField, i int) {
-//line crud.qtpl:333
+//line crud.qtpl:350
 	switch f.GoType.Original {
-//line crud.qtpl:334
+//line crud.qtpl:351
 	case "time.Time":
-//line crud.qtpl:334
+//line crud.qtpl:351
 		qw422016.N().S(`            db.JulianDayToTime(ps.stmt.Column`)
-//line crud.qtpl:335
+//line crud.qtpl:352
 		qw422016.E().S(f.SQLType.Pascal)
-//line crud.qtpl:335
+//line crud.qtpl:352
 		qw422016.N().S(`(`)
-//line crud.qtpl:335
+//line crud.qtpl:352
 		qw422016.N().D(i)
-//line crud.qtpl:335
+//line crud.qtpl:352
 		qw422016.N().S(`))
 `)
-//line crud.qtpl:336
+//line crud.qtpl:353
 	case "time.Duration":
-//line crud.qtpl:336
+//line crud.qtpl:353
 		qw422016.N().S(`            db.MillisecondsToDuration(ps.stmt.Column`)
-//line crud.qtpl:337
+//line crud.qtpl:354
 		qw422016.E().S(f.SQLType.Pascal)
-//line crud.qtpl:337
+//line crud.qtpl:354
 		qw422016.N().S(`(`)
-//line crud.qtpl:337
+//line crud.qtpl:354
 		qw422016.N().D(i)
-//line crud.qtpl:337
+//line crud.qtpl:354
 		qw422016.N().S(`))
 `)
-//line crud.qtpl:338
+//line crud.qtpl:355
 	case "[]byte":
-//line crud.qtpl:338
+//line crud.qtpl:355
 		qw422016.N().S(`            db.StmtBytesByCol(ps.stmt, `)
-//line crud.qtpl:339
+//line crud.qtpl:356
 		qw422016.N().D(i)
-//line crud.qtpl:339
+//line crud.qtpl:356
 		qw422016.N().S(`)
 `)
-//line crud.qtpl:340
+//line crud.qtpl:357
 	default:
-//line crud.qtpl:340
+//line crud.qtpl:357
 		qw422016.N().S(`            ps.stmt.Column`)
-//line crud.qtpl:341
+//line crud.qtpl:358
 		qw422016.E().S(f.SQLType.Pascal)
-//line crud.qtpl:341
+//line crud.qtpl:358
 		qw422016.N().S(`(`)
-//line crud.qtpl:341
+//line crud.qtpl:358
 		qw422016.N().D(i)
-//line crud.qtpl:341
+//line crud.qtpl:358
 		qw422016.N().S(`)
 `)
-//line crud.qtpl:342
+//line crud.qtpl:359
 	}
-//line crud.qtpl:343
+//line crud.qtpl:360
 }
 
-//line crud.qtpl:343
+//line crud.qtpl:360
 func writefillResStructField(qq422016 qtio422016.Writer, f GenerateField, i int) {
-//line crud.qtpl:343
+//line crud.qtpl:360
 	qw422016 := qt422016.AcquireWriter(qq422016)
-//line crud.qtpl:343
+//line crud.qtpl:360
 	streamfillResStructField(qw422016, f, i)
-//line crud.qtpl:343
+//line crud.qtpl:360
 	qt422016.ReleaseWriter(qw422016)
-//line crud.qtpl:343
+//line crud.qtpl:360
 }
 
-//line crud.qtpl:343
+//line crud.qtpl:360
 func fillResStructField(f GenerateField, i int) string {
-//line crud.qtpl:343
+//line crud.qtpl:360
 	qb422016 := qt422016.AcquireByteBuffer()
-//line crud.qtpl:343
+//line crud.qtpl:360
 	writefillResStructField(qb422016, f, i)
-//line crud.qtpl:343
+//line crud.qtpl:360
 	qs422016 := string(qb422016.B)
-//line crud.qtpl:343
+//line crud.qtpl:360
 	qt422016.ReleaseByteBuffer(qb422016)
-//line crud.qtpl:343
+//line crud.qtpl:360
 	return qs422016
-//line crud.qtpl:343
+//line crud.qtpl:360
 }
